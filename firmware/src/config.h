@@ -8,8 +8,8 @@
 //   SDA = linea dati, SCL = linea clock
 // Entrambi i sensori stanno sullo stesso bus I2C
 // (ognuno ha un indirizzo diverso, quindi non si confondono)
-#define I2C_SDA 21
-#define I2C_SCL 22
+#define I2C_SDA_PIN 21
+#define I2C_SCL_PIN 22
 
 // =============================================================
 // Pin Servo MG90S 360°
@@ -24,40 +24,40 @@
 // =============================================================
 // Il pappagallo ruota su un semicerchio (0°–180°) in base alla CO2:
 //
-//     ore 12 (0°)   = OTTIMA     < 400ppm   (aria fresca esterna)
-//     ore 1:30 (45°)  = BUONA      400-1000ppm
-//     ore 3 (90°)   = MEDIOCRE   1000-1500ppm
-//     ore 4:30 (135°) = SCARSA     1500-2000ppm
-//     ore 6 (180°)  = PESSIMA    > 2000ppm
+//     ore 12 (0°)    = EXCELLENT   < 400ppm   (aria fresca esterna)
+//     ore 1:30 (45°) = GOOD        400-1000ppm
+//     ore 3 (90°)    = FAIR        1000-1500ppm
+//     ore 4:30 (135°)= POOR        1500-2000ppm
+//     ore 6 (180°)   = BAD         > 2000ppm
 //
 // Dentro ogni fascia la posizione è INTERPOLATA linearmente.
-// Es: 700ppm → metà tra OTTIMA e BUONA → ~22°
+// Es: 700ppm → metà tra EXCELLENT e GOOD → ~22°
 //
 // Riferimento: norma UNI EN 16798 per ambienti interni
 
 // Soglie CO2 (ppm) — i "confini" tra le fasce
-#define CO2_OTTIMA   400   // sotto = aria perfetta (ore 12)
-#define CO2_BUONA    1000  // confine ottima/buona → mediocre
-#define CO2_MEDIOCRE 1500  // confine mediocre → scarsa
-#define CO2_SCARSA   2000  // sopra = pessima (ore 6)
+#define CO2_EXCELLENT 400   // sotto = aria perfetta (ore 12)
+#define CO2_GOOD      1000  // confine excellent/good → fair
+#define CO2_FAIR      1500  // confine fair → poor
+#define CO2_POOR      2000  // sopra = bad (ore 6)
 
 // Angoli corrispondenti alle soglie (gradi, 0=su, 180=giù)
-#define ANGOLO_OTTIMA   0
-#define ANGOLO_BUONA    45
-#define ANGOLO_MEDIOCRE 90
-#define ANGOLO_SCARSA   135
-#define ANGOLO_PESSIMA  180
+#define ANGLE_EXCELLENT 0
+#define ANGLE_GOOD      45
+#define ANGLE_FAIR      90
+#define ANGLE_POOR      135
+#define ANGLE_BAD       180
 
 // Zona morta (gradi) — il pappagallo si muove solo se la nuova
 // posizione differisce dall'attuale di almeno questa quantità.
 // Evita micro-oscillazioni quando la CO2 fluttua di poco.
-#define ANGOLO_ZONA_MORTA 5
+#define ANGLE_DEADZONE 5
 
 // =============================================================
 // Tempi di lettura sensori
 // =============================================================
-#define LETTURA_NORMALE_MS 30000   // 30 sec quando l'aria è buona
-#define LETTURA_ALLARME_MS 10000   // 10 sec quando la CO2 è alta
+#define READ_INTERVAL_NORMAL_MS 30000   // 30 sec quando l'aria è buona
+#define READ_INTERVAL_ALERT_MS  10000   // 10 sec quando la CO2 è alta
 
 // =============================================================
 // Servo — movimento cremagliera
@@ -67,19 +67,19 @@
 //   - Misuriamo quanto tempo ruota
 //   - Calcoliamo quanti "gradi" di pappagallo corrisponde
 //
-// TEMPO_CORSA_TOTALE_MS = tempo per fare tutto il percorso 0°→180°
+// SERVO_FULL_TRAVEL_MS = tempo per fare tutto il percorso 0°→180°
 // Da calibrare col meccanismo reale: avvii il servo, cronometri
 // quanto ci mette ad andare da cima a fondo, e metti quel valore.
-#define SERVO_TEMPO_CORSA_TOTALE_MS 2000  // ms per 0°→180° completo
+#define SERVO_FULL_TRAVEL_MS 2000  // ms per 0°→180° completo
 
 // Valori PWM per il servo continuo:
 //   90 = fermo (punto morto)
 //   0 = massima velocità in un verso
 //   180 = massima velocità nell'altro verso
 // Valori intermedi (es. 70, 110) = velocità ridotta → più preciso
-#define SERVO_PWM_SU   70   // verso ore 12 (velocità moderata)
-#define SERVO_PWM_GIU  110  // verso ore 6 (velocità moderata)
-#define SERVO_PWM_FERMO 90  // stop
+#define SERVO_PWM_UP   70   // verso ore 12 (velocità moderata)
+#define SERVO_PWM_DOWN 110  // verso ore 6 (velocità moderata)
+#define SERVO_PWM_STOP 90   // stop
 
 // =============================================================
 // WiFi

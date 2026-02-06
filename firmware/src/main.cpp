@@ -5,20 +5,23 @@
  * Arduino su ESP32 richiede due funzioni:
  *   - setup(): eseguita UNA volta all'accensione
  *   - loop():  eseguita in continuazione dopo setup()
- *
- * Per ora è uno scheletro: stampa sulla seriale per verificare
- * che la board compili e funzioni.
  */
 
 #include <Arduino.h>
 #include "config.h"
+#include "sensors.h"
+
+// Variabile per gestire il timing delle letture.
+// millis() restituisce i millisecondi dall'accensione dell'ESP32.
+// Confrontandolo con l'ultimo momento di lettura, sappiamo quando leggere di nuovo.
+// Usiamo unsigned long perché millis() può arrivare a valori molto grandi.
+unsigned long lastReadTime = 0;
+
+// Intervallo corrente tra le letture (inizia con quello "normale")
+unsigned long readInterval = READ_INTERVAL_NORMAL_MS;
 
 void setup() {
-    // Inizializza comunicazione seriale per debug via USB
-    // 115200 = baud rate, deve corrispondere a monitor_speed in platformio.ini
     Serial.begin(115200);
-
-    // Piccolo ritardo per dare tempo alla seriale di inizializzarsi
     delay(1000);
 
     Serial.println("=========================");
@@ -27,17 +30,52 @@ void setup() {
     Serial.println("=========================");
     Serial.println();
 
-    // TODO: Step 2 - Inizializzazione sensori (SCD41 + BME680)
+    // Inizializzazione sensori
+    if (sensorsInit()) {
+        Serial.println("[OK] Tutti i sensori pronti");
+    } else {
+        Serial.println("[ATTENZIONE] Alcuni sensori non rispondono, continuo comunque");
+    }
+    Serial.println();
+
     // TODO: Step 3 - Inizializzazione servo
     // TODO: Step 4 - Connessione WiFi
     // TODO: Step 5 - Avvio web server
 }
 
 void loop() {
-    // TODO: Lettura sensori
-    // TODO: Valutazione soglia CO2
-    // TODO: Movimento pappagallo
-    // TODO: Push dati via WebSocket
+    unsigned long now = millis();
 
-    delay(1000);  // Placeholder, verrà sostituito con timing reale
+    // Controlla se è passato abbastanza tempo dall'ultima lettura
+    if (now - lastReadTime >= readInterval) {
+        lastReadTime = now;
+
+        AirData data = sensorsRead();
+
+        if (data.valid) {
+            // Stampa i valori sulla seriale (debug)
+            Serial.println("--- Lettura sensori ---");
+            Serial.printf("  CO2:         %d ppm\n", data.co2);
+            Serial.printf("  Temp (SCD):  %.1f °C\n", data.tempSCD);
+            Serial.printf("  Umid (SCD):  %.1f %%\n", data.humiditySCD);
+            Serial.printf("  Temp (BME):  %.1f °C\n", data.tempBME);
+            Serial.printf("  Umid (BME):  %.1f %%\n", data.humidityBME);
+            Serial.printf("  Pressione:   %.1f hPa\n", data.pressure);
+            Serial.printf("  Gas (VOC):   %.0f Ohm\n", data.gasResistance);
+            Serial.println();
+
+            // Adatta l'intervallo di lettura in base alla CO2:
+            // Se l'aria è cattiva (CO2 alta), leggiamo più spesso per
+            // essere reattivi quando si apre la finestra.
+            if (data.co2 > CO2_GOOD) {
+                readInterval = READ_INTERVAL_ALERT_MS;
+            } else {
+                readInterval = READ_INTERVAL_NORMAL_MS;
+            }
+
+            // TODO: Calcolo angolo pappagallo da CO2
+            // TODO: Movimento servo
+            // TODO: Push dati via WebSocket
+        }
+    }
 }

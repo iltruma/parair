@@ -8,7 +8,7 @@ ParAir — monitor qualità dell'aria con pappagallino meccanico, ispirato a Bir
 Pensato per uffici e case. Budget: ~50€.
 Progetto amatoriale di paroparo (paroparo.it). MIT licensed.
 
-**Tutta la documentazione e i commenti sono in italiano.**
+**Commenti in italiano, codice (variabili, funzioni, struct) in inglese.**
 
 ## Funzionamento
 
