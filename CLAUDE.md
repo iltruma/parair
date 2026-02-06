@@ -27,7 +27,9 @@ Progetto amatoriale di paroparo (paroparo.it). MIT licensed.
 - SCD41 (CO2, temp, umidità — I2C)
 - BME680 (VOC, pressione, temp, umidità — I2C)
 - MG90S 360° (servo rotazione continua, meccanismo a cremagliera)
-- TP4056 + LiPo 2000mAh (alimentazione)
+- MT3608 (step-up converter, porta 3.7V LiPo → 5V per ESP32 e servo)
+- TP4056 con protezione + LiPo 2000mAh (carica e alimentazione)
+- Alimentazione: LiPo → TP4056 → MT3608 (5V) → ESP32 VIN + servo + sensori. Vedi docs/schema_elettrico.md
 
 ## Stack Tecnico
 

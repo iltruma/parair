@@ -2,7 +2,7 @@
 
 Monitor della qualità dell'aria con pappagallino meccanico, ispirato a [Birdie](https://birdie.design). Pensato per uffici e case. Budget: ~50€.
 
-**Come funziona**: quando la CO2 supera la soglia, il pappagallino scende — a colpo d'occhio sai che è ora di aprire le finestre. Quando l'aria torna buona, il pappagallino risale.
+**Come funziona**: il pappagallino ruota su un semicerchio in base alla qualità dell'aria — ore 12 (su) quando è ottima, ore 6 (giù) quando è pessima. A colpo d'occhio sai come stai respirando.
 
 **Cosa misura**: CO2, temperatura, umidità, VOC (composti organici volatili), pressione atmosferica.
 
@@ -20,8 +20,11 @@ Un progetto [paroparo](https://paroparo.it).
 | SCD41 | Sensore CO2, temperatura, umidità |
 | BME680 | Sensore VOC, pressione, temperatura, umidità |
 | MG90S 360° | Servo per meccanismo a cremagliera (su/giù) |
+| MT3608 | Step-up converter: porta 3.7V (LiPo) a 5V |
 | TP4056 | Caricabatterie LiPo con protezione |
 | LiPo 2000mAh | Batteria |
+
+Per lo schema dei collegamenti vedi [docs/schema_elettrico.md](docs/schema_elettrico.md).
 
 ## Requisiti
 
